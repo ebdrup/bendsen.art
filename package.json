@@ -13,7 +13,7 @@
     "node": "^26.15.0"
   },
   "scripts": {
-    "start": "node serve.js",
+    "start": "node --watch serve.js",
     "build": "node site.js",
     "add": "node add.js",
     "test": "node --test"
