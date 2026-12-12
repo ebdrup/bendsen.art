@@ -10,7 +10,7 @@ const open = (file) =>
   sharp(file, { animated: true, limitInputPixels: false }).autoOrient();
 
 /** Average color along the edges, shown behind and around the picture. */
-export const edgeColor = async (file) => {
+const edgeColor = async (file) => {
   const { data, info } = await sharp(file)
     .ensureAlpha()
     .raw()
@@ -33,7 +33,7 @@ export const edgeColor = async (file) => {
 const webp = { quality: 70, effort: 6, loop: 0 };
 
 /** Make the sizes browsers choose from. */
-export const resize = (source, artwork) =>
+const resize = (source, artwork) =>
   Promise.all(
     versions(artwork).map(({ file, width }) => {
       if (file === `${artwork.name}.webp`) return; // add has made this one
@@ -99,27 +99,25 @@ const add = async (file, name) => {
 };
 
 /** One artwork per line keeps the file easy to read and reorder. */
-export const save = (artworks) =>
+const save = (artworks) =>
   writeFile(
     "artworks.json",
     `[\n${artworks.map((artwork) => `  ${JSON.stringify(artwork)}`).join(",\n")}\n]\n`,
   );
 
-if (import.meta.main) {
-  const files = process.argv.slice(2);
-  if (!files.length) console.log("Usage: npm run add -- picture.png ...");
-  for (const file of files) {
-    const name = parse(file).name.normalize("NFC").replaceAll(" ", "_");
-    try {
-      const clash = await findClash(file, name);
-      if (clash) throw new Error(`rename it, img/${clash} already exists`);
-      console.log(`Adding ${name}...`);
-      const artwork = await add(file, name);
-      await save([artwork, ...(await readArtworks())]);
-      console.log(`Added ${name} from ${artwork.year}`);
-    } catch (error) {
-      console.error(`Skipped ${file}: ${error.message}`);
-      process.exitCode = 1;
-    }
+const files = process.argv.slice(2);
+if (!files.length) console.log("Usage: npm run add -- picture.png ...");
+for (const file of files) {
+  const name = parse(file).name.normalize("NFC").replaceAll(" ", "_");
+  try {
+    const clash = await findClash(file, name);
+    if (clash) throw new Error(`rename it, img/${clash} already exists`);
+    console.log(`Adding ${name}...`);
+    const artwork = await add(file, name);
+    await save([artwork, ...(await readArtworks())]);
+    console.log(`Added ${name} from ${artwork.year}`);
+  } catch (error) {
+    console.error(`Skipped ${file}: ${error.message}`);
+    process.exitCode = 1;
   }
 }
