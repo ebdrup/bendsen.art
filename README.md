@@ -16,6 +16,8 @@ Pictures are AVIF in up to four sizes, with one WebP for older browsers. Animati
 
 `artworks.json` decides the order on the page. Move a line to move an artwork, and correct the year there if it is wrong.
 
+Write a short description in Danish under `alt` for each artwork. Screen readers read it aloud to people who cannot see the picture, and search engines use it.
+
 ## Commands
 
 - `npm start` shows the site on http://localhost:8080. Reload the page to see changes.

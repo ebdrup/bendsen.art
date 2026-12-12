@@ -6,7 +6,14 @@ import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import sharp from "sharp";
 import { server } from "../serve.js";
-import { build, files, readArtworks, render, versions } from "../site.js";
+import {
+  altText,
+  build,
+  files,
+  readArtworks,
+  render,
+  versions,
+} from "../site.js";
 
 const artworks = await readArtworks();
 let origin, out;
@@ -52,19 +59,22 @@ test("img/min and the build have exactly the images the page uses", async () => 
   assert.deepEqual((await readdir(join(out, "img/min"))).sort(), expected);
 });
 
-test("the page shows every artwork in order with its year", async () => {
+test("the page shows every artwork in order with its description and year", async () => {
   const html = await readFile(join(out, "index.html"), "utf8");
   assert.equal(html, await render());
   assert.ok(html.includes(await readFile("style.css", "utf8")));
-  const shown = [...html.matchAll(/srcset="([^"]+)".*?<span>(\d+)</g)];
+  const shown = [
+    ...html.matchAll(/srcset="([^"]+)".*? alt="([^"]+)".*?<span>(\d+)</g),
+  ];
   assert.deepEqual(
-    shown.map(([, srcset, year]) => [
+    shown.map(([, srcset, alt, year]) => [
       srcset
         .split(", ")
         .map((s) => decodeURIComponent(basename(s).split(" ")[0])),
+      alt.replaceAll("&quot;", '"').replaceAll("&amp;", "&"),
       Number(year),
     ]),
-    artworks.map((a) => [versions(a).map((v) => v.file), a.year]),
+    artworks.map((a) => [versions(a).map((v) => v.file), altText(a), a.year]),
   );
 });
 

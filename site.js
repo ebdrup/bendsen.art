@@ -28,6 +28,12 @@ export const files = (artwork) => [
   ...new Set([...versions(artwork).map((v) => v.file), `${artwork.name}.webp`]),
 ];
 
+/** The description people hear when they cannot see the picture. */
+export const altText = ({ alt }) => alt || "Kunstværk af Hedvig Bendsen";
+
+const escape = (text) =>
+  text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+
 const url = (file) => `/img/min/${encodeURIComponent(file)}`;
 
 const picture = (artwork, index) => {
@@ -40,7 +46,7 @@ const picture = (artwork, index) => {
   // Three, two or one picture per row, see the width of div in style.css
   const sizes =
     "(min-width: 1940px) 34vw, (min-width: 1300px) 50vw, (min-aspect-ratio: 5/3) 50vw, 100vw";
-  return `<div style="background:${color}"><picture><source type="image/${format(artwork)}" srcset="${srcset}" sizes="${eager ? sizes : `auto, ${sizes}`}"><img src="${url(`${name}.webp`)}" width="${width}" height="${height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} alt="Artwork by Hedvig Bendsen"></picture><span>${year}</span></div>`;
+  return `<div style="background:${color}"><picture><source type="image/${format(artwork)}" srcset="${srcset}" sizes="${eager ? sizes : `auto, ${sizes}`}"><img src="${url(`${name}.webp`)}" width="${width}" height="${height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} alt="${escape(altText(artwork))}"></picture><span>${year}</span></div>`;
 };
 
 export const render = async () => {

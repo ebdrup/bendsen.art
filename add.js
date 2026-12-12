@@ -82,6 +82,7 @@ const add = async (file, name) => {
     year:
       (await findYear(source, name)) ??
       (await stat(file)).birthtime.getFullYear(),
+    alt: "",
     width,
     height: pageHeight ?? height,
     color: await edgeColor(full),
@@ -115,7 +116,9 @@ for (const file of files) {
     console.log(`Adding ${name}...`);
     const artwork = await add(file, name);
     await save([artwork, ...(await readArtworks())]);
-    console.log(`Added ${name} from ${artwork.year}`);
+    console.log(
+      `Added ${name} from ${artwork.year}. Describe it under "alt" in artworks.json`,
+    );
   } catch (error) {
     console.error(`Skipped ${file}: ${error.message}`);
     process.exitCode = 1;

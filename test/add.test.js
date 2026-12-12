@@ -47,6 +47,7 @@ test("adds a rotated photo the right way up", async () => {
   assert.deepEqual(artwork, {
     name: "Juli_2024",
     year: 2024,
+    alt: "",
     width: 500,
     height: 1000,
   });
