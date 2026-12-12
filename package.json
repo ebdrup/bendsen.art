@@ -1,77 +1,26 @@
 {
   "name": "bendsen.art",
-  "type": "commonjs",
   "version": "1.0.0",
-  "description": "bendsen.art",
-  "engines": {
-    "node": "^26.15.0",
-    "npm": "^12.2.3"
-  },
-  "scripts": {
-    "test": "mocha",
-    "build": "rm -rf _site && eleventy",
-    "start": "rm -rf _site && rm -f .lazyimages.json && eleventy --serve",
-    "eslint:fix": "eslint --fix . || echo Unfixable errors were ignored and should be caught by the tests",
-    "prettier:write": "prettier --loglevel warn --write \"**/*.@(js|jsx|ts|mjs|json|css|scss|less|html|htm|md|yml|yaml)\"",
-    "format": "npm run eslint:fix && npm run prettier:write",
-    "extract-years": "node bin/extract-creation-years.js"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
-  },
-  "lint-staged": {
-    "*.@(js|jsx|ts|mjs)": [
-      "eslint --fix"
-    ],
-    "*.@(js|jsx|ts|mjs|json|css|scss|less|html|htm|md|yml|yaml)": [
-      "prettier --loglevel warn --write"
-    ]
-  },
+  "private": true,
+  "type": "module",
+  "description": "The artwork of Hedvig Bendsen",
+  "homepage": "https://bendsen.art",
   "repository": {
     "type": "git",
     "url": "https://github.com/ebdrup/bendsen.art"
   },
-  "license": "None",
-  "bugs": {
-    "url": "https://github.com/ebdrup/bendsen.art/issues"
+  "engines": {
+    "node": "^26.15.0"
   },
-  "homepage": "https://bendsen.art",
-  "dependencies": {
-    "@11ty/eleventy": "3.1.8",
-    "browser-sync-ui": "3.0.4",
-    "eleventy-plugin-lazyimages": "github:ebdrup/eleventy-plugin-lazyimages#Handle_inlined_data-url_images_and_look_for_filetyp_in_format_parameter_of_querystring",
-    "html-minifier": "5.5.3",
-    "nunjucks": "3.2.4",
-    "purify-css": "1.2.5",
-    "regenerator-runtime": "0.14.1",
-    "terser": "5.51.4"
+  "scripts": {
+    "start": "node serve.js",
+    "build": "node site.js",
+    "add": "node add.js",
+    "test": "prettier --check . && node --test",
+    "format": "prettier --write ."
   },
   "devDependencies": {
-    "chai": "6.3.0",
-    "chai-http": "5.2.1",
-    "execa": "10.2.1",
-    "glob": "15.0.3",
-    "husky": "9.1.7",
-    "imagemin": "9.0.1",
-    "imagemin-pngquant": "10.0.0",
-    "lint-staged": "17.7.0",
-    "melody-idom": "1.7.5",
-    "melody-runtime": "1.7.5",
-    "mocha": "12.0.3",
-    "mocha-eslint": "7.0.0",
     "prettier": "3.10.2",
-    "prettier-plugin-twig-melody": "0.4.6",
     "sharp": "0.35.6"
-  },
-  "mocha": {
-    "require": [
-      "./test/common.js"
-    ],
-    "spec": "./test/**/*.spec.js",
-    "recursive": true,
-    "timeout": 200000,
-    "exit": true
   }
 }

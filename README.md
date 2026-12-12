@@ -1,5 +1,28 @@
 # bendsen.art
 
-[bendsen.art](https://bendsen.art).
+The artwork of Hedvig Bendsen, at [bendsen.art](https://bendsen.art).
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/8b4b4889-1f47-4e4d-bb29-b489edb2479a/deploy-status)](https://app.netlify.com/sites/bendsen/deploys)
+
+## Add artworks
+
+```sh
+npm run add -- ~/Desktop/picture.png ~/Desktop/animation.gif
+```
+
+This works with PNG, JPEG, WebP, GIF and, on a Mac, HEIC files. It copies the original to `img`, makes the smaller WebP files in `img/min` and puts the artwork first in `artworks.json`.
+
+`artworks.json` decides the order on the page. Move a line to move an artwork, and correct the year there if it is wrong.
+
+## Commands
+
+- `npm start` shows the site on http://localhost:8080. Reload the page to see changes.
+- `npm test` checks the formatting, the images and the links.
+- `npm run build` writes the site to `_site`. Netlify does this on every push to `master`.
+
+## Files
+
+- `site.js` makes the page and builds the site. It uses no packages.
+- `style.css` is the design.
+- `serve.js` is the local preview.
+- `add.js` adds artworks, using [sharp](https://sharp.pixelplumbing.com).
