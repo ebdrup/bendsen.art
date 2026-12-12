@@ -2,7 +2,6 @@ const path = require("path");
 const fs = require("fs");
 const Nunjucks = require("nunjucks");
 const purifyCss = require("purify-css");
-const htmlmin = require("html-minifier");
 const Terser = require("terser");
 const lazyImagesPlugin = require("eleventy-plugin-lazyimages");
 
@@ -75,14 +74,15 @@ module.exports = function (eleventyConfig) {
   });
 
   // Minify HTML output
-  eleventyConfig.addTransform("htmlmin", function (content, outputPath) {
+  eleventyConfig.addTransform("htmlmin", async function (content, outputPath) {
     if (outputPath.indexOf(".html") > -1) {
-      let minified = htmlmin.minify(content, {
+      // html-minifier 5 is ESM only and minify returns a promise
+      const { minify } = await import("html-minifier");
+      return minify(content, {
         useShortDoctype: true,
         removeComments: true,
         collapseWhitespace: true,
       });
-      return minified;
     }
     return content;
   });

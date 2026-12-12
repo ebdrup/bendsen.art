@@ -1,5 +1,8 @@
 {
   "env": {
-    "browser": true
+    "browser": true,
+    "node": true,
+    "mocha": true,
+    "es2021": true
   }
 }

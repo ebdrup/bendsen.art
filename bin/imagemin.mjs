@@ -1,9 +1,9 @@
 import fs from "fs";
+import path from "path";
 import * as glob from "glob";
 import sharp from "sharp";
 import imagemin from "imagemin";
 import imageminPngquant from "imagemin-pngquant";
-import webp from "imagemin-webp"; // imagemin's WebP plugin.
 
 (async () => {
   await Promise.all(
@@ -26,17 +26,14 @@ import webp from "imagemin-webp"; // imagemin's WebP plugin.
   );
   const destination = "./img/min"; // Output folder
 
-  const files = await imagemin(["img/half/*.png"], {
-    destination,
-    plugins: [webp({ quality: 50 })],
-  });
-  console.log(
-    files.map(({ data, sourcePath, destinationPath }) => ({
-      sourcePath,
-      destinationPath,
-      byteLength: data.byteLength,
-    }))
-  );
+  // WebP is made with sharp: imagemin-webp only ships an Intel binary for macOS
+  for (const file of glob.sync("img/half/*.png")) {
+    const { name } = path.parse(file);
+    const { size } = await sharp(file)
+      .webp({ quality: 50 })
+      .toFile(`${destination}/${name}.webp`);
+    console.log({ file, size });
+  }
   const files2 = await imagemin(["img/half/*.png"], {
     destination,
     plugins: [
