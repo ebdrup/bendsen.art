@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import sharp from "sharp";
 import { server } from "../serve.js";
-import { build, readArtworks, versions } from "../site.js";
+import { build, readArtworks, render, versions } from "../site.js";
 
 const artworks = await readArtworks();
 let origin, out;
@@ -42,11 +42,30 @@ test("image files have the size the page says", async () => {
     }
 });
 
-test("the build has exactly the images the page uses", async () => {
-  const expected = artworks.flatMap(versions).map(({ file }) => file);
-  const built = await readdir(join(out, "img/min"));
-  assert.deepEqual(built.sort(), expected.sort());
-  assert.ok((await stat(join(out, "index.html"))).size > 0);
+test("img/min and the build have exactly the images the page uses", async () => {
+  // Also finds names with the wrong case, which only work on a Mac
+  const expected = artworks
+    .flatMap(versions)
+    .map(({ file }) => file)
+    .sort();
+  assert.deepEqual((await readdir("img/min")).sort(), expected);
+  assert.deepEqual((await readdir(join(out, "img/min"))).sort(), expected);
+});
+
+test("the page shows every artwork in order with its year", async () => {
+  const html = await readFile(join(out, "index.html"), "utf8");
+  assert.equal(html, await render());
+  assert.ok(html.includes(await readFile("style.css", "utf8")));
+  const shown = [...html.matchAll(/srcset="([^"]+)".*?<span>(\d+)</g)];
+  assert.deepEqual(
+    shown.map(([, srcset, year]) => [
+      srcset
+        .split(", ")
+        .map((s) => decodeURIComponent(basename(s).split(" ")[0])),
+      Number(year),
+    ]),
+    artworks.map((a) => [versions(a).map((v) => v.file), a.year]),
+  );
 });
 
 test("everything the page links to can be loaded", async () => {

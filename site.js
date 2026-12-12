@@ -42,6 +42,7 @@ export const render = async () => {
 <title>Hedvig Bendsen - Artwork</title>
 <meta name="description" content="The Artwork of Hedvig Bendsen">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" sizes="32x32" href="/favicon/favicon-32x32.png">
 <link rel="icon" sizes="192x192" href="/favicon/android-icon-192x192.png">
 <link rel="apple-touch-icon" href="/favicon/apple-icon-180x180.png">

@@ -5,15 +5,14 @@ import { extname } from "node:path";
 import { render } from "./site.js";
 
 const types = {
-  ".ico": "image/x-icon",
   ".json": "application/json",
   ".png": "image/png",
   ".webp": "image/webp",
 };
 
 export const server = createServer(async (req, res) => {
+  const { pathname } = new URL(req.url, "http://localhost");
   try {
-    const { pathname } = new URL(req.url, "http://localhost");
     if (pathname === "/") {
       const html = await render();
       return res.setHeader("content-type", "text/html").end(html);
@@ -21,8 +20,10 @@ export const server = createServer(async (req, res) => {
     if (!/^\/(img\/min|favicon)\/[^/]+$/.test(pathname)) throw new Error();
     const file = await readFile(new URL(`.${pathname}`, import.meta.url));
     res.setHeader("content-type", types[extname(pathname)]).end(file);
-  } catch {
-    res.writeHead(404).end("Not found");
+  } catch (error) {
+    // Show mistakes in artworks.json, anything else is a wrong address
+    if (pathname === "/") res.writeHead(500).end(`${error}`);
+    else res.writeHead(404).end("Not found");
   }
 });
 

@@ -1,7 +1,7 @@
 // Add artworks to the top of the page: npm run add -- picture.png animation.gif
 import { execFileSync } from "node:child_process";
-import { copyFile, stat, writeFile } from "node:fs/promises";
-import { parse } from "node:path";
+import { copyFile, readdir, stat, writeFile } from "node:fs/promises";
+import { parse, resolve } from "node:path";
 import sharp from "sharp";
 import { readArtworks, versions } from "./site.js";
 
@@ -38,17 +38,28 @@ export const resize = (source, artwork) =>
       .map(({ file, width }) =>
         open(source)
           .resize({ width })
-          .webp({ quality: 70, effort: 6 })
+          .webp({ quality: 70, effort: 6, loop: 0 })
           .toFile(`img/min/${file}`),
       ),
   );
 
-/** "8.sep._2026" is from 2026, otherwise use the title or date of the file. */
-const findYear = async (file, name, xmp) => {
-  const title = /DocumentName>([^<]+)</.exec(xmp?.toString())?.[1];
-  const year = /20\d\d/.exec(name) ?? /20\d\d/.exec(title);
-  return Number(year?.[0] ?? (await stat(file)).birthtime.getFullYear());
+/** Year in the name ("8.sep._2026"), else in the title, if there is one. */
+const findYear = async (file, name) => {
+  const { xmpAsString = "" } = await sharp(file).metadata();
+  const title = /DocumentName>([^<]+)</.exec(xmpAsString)?.[1] ?? "";
+  // The number in IMG_2019 comes from the camera and is not a year
+  const text = `${name.replace(/^IMG_\d{4}(?!\d)/i, "")} ${title}`;
+  const years = text.match(/20\d\d/g)?.map(Number);
+  return years?.find((year) => year <= new Date().getFullYear());
 };
+
+/** Other files with the same name, also when only the case differs. */
+const findClash = async (file, name) =>
+  (await readdir("img", { recursive: true })).find(
+    (other) =>
+      parse(other).name.toLowerCase() === name.toLowerCase() &&
+      resolve("img", other) !== resolve(file),
+  );
 
 const add = async (file, name) => {
   const { ext } = parse(file);
@@ -61,14 +72,15 @@ const add = async (file, name) => {
 
   // Reading the picture first means a broken file is never added
   const full = `img/min/${name}.webp`;
-  const { xmp } = await sharp(source).metadata();
   const { width, pageHeight, height } = await open(source)
     .resize({ width: MAX_WIDTH, withoutEnlargement: true })
-    .webp({ quality: 50, effort: 6 })
+    .webp({ quality: 50, effort: 6, loop: 0 })
     .toFile(full);
   const artwork = {
     name,
-    year: await findYear(file, name, xmp),
+    year:
+      (await findYear(source, name)) ??
+      (await stat(file)).birthtime.getFullYear(),
     width,
     height: pageHeight ?? height,
     color: await edgeColor(full),
@@ -97,11 +109,11 @@ if (import.meta.main) {
   for (const file of files) {
     const name = parse(file).name.normalize("NFC").replaceAll(" ", "_");
     try {
-      const artworks = await readArtworks();
-      if (artworks.some((artwork) => artwork.name === name))
-        throw new Error(`${name} is already used, rename the new file`);
+      const clash = await findClash(file, name);
+      if (clash) throw new Error(`rename it, img/${clash} already exists`);
+      console.log(`Adding ${name}...`);
       const artwork = await add(file, name);
-      await save([artwork, ...artworks]);
+      await save([artwork, ...(await readArtworks())]);
       console.log(`Added ${name} from ${artwork.year}`);
     } catch (error) {
       console.error(`Skipped ${file}: ${error.message}`);

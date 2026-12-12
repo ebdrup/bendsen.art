@@ -17,7 +17,7 @@ This works with PNG, JPEG, WebP, GIF and, on a Mac, HEIC files. It copies the or
 ## Commands
 
 - `npm start` shows the site on http://localhost:8080. Reload the page to see changes.
-- `npm test` checks the formatting, the images and the links.
+- `npm test` checks the page, the images and the add command.
 - `npm run build` writes the site to `_site`. Netlify does this on every push to `master`.
 
 ## Files
