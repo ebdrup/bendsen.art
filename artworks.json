@@ -8,7 +8,7 @@
   {"name":"April_2026_3","year":2026,"width":2048,"height":2731,"color":"#826550"},
   {"name":"Marts_2026","year":2026,"width":2064,"height":2752,"color":"#323c34"},
   {"name":"2._Feb._2026","year":2026,"width":2064,"height":2752,"color":"#6e9679"},
-  {"name":"Vaf_2025","year":2025,"width":2016,"height":1136,"color":"#3041ab"},
+  {"name":"Vaf_2025","year":2025,"width":2016,"height":1136,"color":"#3041ab","animated":true},
   {"name":"IMG_1534","year":2025,"width":2480,"height":3508,"color":"#2f5c57"},
   {"name":"IMG_1535","year":2025,"width":2480,"height":3508,"color":"#809075"},
   {"name":"IMG_1536","year":2025,"width":2480,"height":3508,"color":"#9abba5"},

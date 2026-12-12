@@ -6,7 +6,7 @@ import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import sharp from "sharp";
 import { server } from "../serve.js";
-import { build, readArtworks, render, versions } from "../site.js";
+import { build, files, readArtworks, render, versions } from "../site.js";
 
 const artworks = await readArtworks();
 let origin, out;
@@ -33,21 +33,21 @@ test("every artwork is complete and listed once", () => {
 });
 
 test("image files have the size the page says", async () => {
-  for (const artwork of artworks)
-    for (const { file, width } of versions(artwork)) {
+  for (const artwork of artworks) {
+    const fallback = { file: `${artwork.name}.webp`, width: artwork.width };
+    for (const { file, width } of [...versions(artwork), fallback]) {
       const meta = await sharp(`img/min/${file}`).metadata();
       assert.equal(meta.width, width, file);
       const height = (width * artwork.height) / artwork.width;
       assert.ok(Math.abs((meta.pageHeight ?? meta.height) - height) < 1, file);
+      assert.equal(meta.pages > 1, artwork.animated ?? false, file);
     }
+  }
 });
 
 test("img/min and the build have exactly the images the page uses", async () => {
   // Also finds names with the wrong case, which only work on a Mac
-  const expected = artworks
-    .flatMap(versions)
-    .map(({ file }) => file)
-    .sort();
+  const expected = artworks.flatMap(files).sort();
   assert.deepEqual((await readdir("img/min")).sort(), expected);
   assert.deepEqual((await readdir(join(out, "img/min"))).sort(), expected);
 });

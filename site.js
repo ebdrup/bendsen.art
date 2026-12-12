@@ -8,13 +8,24 @@ export const WIDTHS = [800, 1200, 1600];
 export const readArtworks = async () =>
   JSON.parse(await readFile(new URL("artworks.json", root), "utf8"));
 
-/** Image files for an artwork, smallest first: [{ file, width }]. */
-export const versions = ({ name, width }) => [
-  ...WIDTHS.filter((w) => w < width).map((w) => ({
-    file: `${name}-${w}.webp`,
-    width: w,
-  })),
-  { file: `${name}.webp`, width },
+/** AVIF keeps the most detail, but sharp can only animate WebP. */
+const format = ({ animated }) => (animated ? "webp" : "avif");
+
+/** Sizes to choose from, smallest first: [{ file, width }]. */
+export const versions = (artwork) => {
+  const { name, width } = artwork;
+  return [
+    ...WIDTHS.filter((w) => w < width * 0.9).map((w) => ({
+      file: `${name}-${w}.${format(artwork)}`,
+      width: w,
+    })),
+    { file: `${name}.${format(artwork)}`, width },
+  ];
+};
+
+/** All files of an artwork. Browsers without AVIF get the WebP. */
+export const files = (artwork) => [
+  ...new Set([...versions(artwork).map((v) => v.file), `${artwork.name}.webp`]),
 ];
 
 const url = (file) => `/img/min/${encodeURIComponent(file)}`;
@@ -29,7 +40,7 @@ const picture = (artwork, index) => {
   // Three, two or one picture per row, see the width of div in style.css
   const sizes =
     "(min-width: 1940px) 34vw, (min-width: 1300px) 50vw, (min-aspect-ratio: 5/3) 50vw, 100vw";
-  return `<div style="background:${color}"><img src="${url(`${name}.webp`)}" srcset="${srcset}" sizes="${eager ? sizes : `auto, ${sizes}`}" width="${width}" height="${height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} alt="Artwork by Hedvig Bendsen"><span>${year}</span></div>`;
+  return `<div style="background:${color}"><picture><source type="image/${format(artwork)}" srcset="${srcset}" sizes="${eager ? sizes : `auto, ${sizes}`}"><img src="${url(`${name}.webp`)}" width="${width}" height="${height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} alt="Artwork by Hedvig Bendsen"></picture><span>${year}</span></div>`;
 };
 
 export const render = async () => {
@@ -73,8 +84,8 @@ export const build = async (out = new URL("_site/", root)) => {
       recursive: true,
     }),
     ...artworks
-      .flatMap(versions)
-      .map(({ file }) =>
+      .flatMap(files)
+      .map((file) =>
         cp(new URL(`.${url(file)}`, root), new URL(`.${url(file)}`, out)),
       ),
   ]);

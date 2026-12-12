@@ -10,7 +10,9 @@ The artwork of Hedvig Bendsen, at [bendsen.art](https://bendsen.art).
 npm run add -- ~/Desktop/picture.png ~/Desktop/animation.gif
 ```
 
-This works with PNG, JPEG, WebP, GIF and, on a Mac, HEIC files. It copies the original to `img`, makes the smaller WebP files in `img/min` and puts the artwork first in `artworks.json`.
+This works with PNG, JPEG, WebP, GIF and, on a Mac, HEIC files. It copies the original to `img`, makes the files for the page in `img/min` and puts the artwork first in `artworks.json`.
+
+Pictures are AVIF in up to four sizes, with one WebP for older browsers. Animations are WebP only, because sharp cannot make moving AVIF files.
 
 `artworks.json` decides the order on the page. Move a line to move an artwork, and correct the year there if it is wrong.
 

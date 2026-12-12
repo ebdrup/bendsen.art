@@ -52,6 +52,8 @@ test("adds a rotated photo the right way up", async () => {
   });
   assert.match(color, /^#f[c-f]0[0-3]0[0-3]$/);
   assert.deepEqual(await readdir(join(dir, "img")), ["Juli_2024.jpg", "min"]);
+  const made = await readdir(join(dir, "img/min"));
+  assert.deepEqual(made.sort(), ["Juli_2024.avif", "Juli_2024.webp"]);
 });
 
 test("keeps a GIF moving in every size", async () => {
@@ -62,7 +64,8 @@ test("keeps a GIF moving in every size", async () => {
     .gif({ loop: 1 })
     .toFile(file);
   assert.equal(add(file).status, 0);
-  assert.equal((await artworks())[0].height, 300);
+  const [{ height, animated }] = await artworks();
+  assert.deepEqual([height, animated], [300, true]);
   for (const name of ["Dans_2025", "min/Dans_2025", "min/Dans_2025-800"]) {
     const meta = await sharp(join(dir, `img/${name}.webp`)).metadata();
     assert.deepEqual([meta.pages, meta.loop], [2, 0], name);

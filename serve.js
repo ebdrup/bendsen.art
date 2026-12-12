@@ -5,6 +5,7 @@ import { extname } from "node:path";
 import { render } from "./site.js";
 
 const types = {
+  ".avif": "image/avif",
   ".json": "application/json",
   ".png": "image/png",
   ".webp": "image/webp",

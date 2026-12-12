@@ -30,17 +30,18 @@ export const edgeColor = async (file) => {
   return `#${hex.join("")}`;
 };
 
-/** Make the smaller versions of a picture. */
+const webp = { quality: 70, effort: 6, loop: 0 };
+
+/** Make the sizes browsers choose from. */
 export const resize = (source, artwork) =>
   Promise.all(
-    versions(artwork)
-      .slice(0, -1)
-      .map(({ file, width }) =>
-        open(source)
-          .resize({ width })
-          .webp({ quality: 70, effort: 6, loop: 0 })
-          .toFile(`img/min/${file}`),
-      ),
+    versions(artwork).map(({ file, width }) => {
+      if (file === `${artwork.name}.webp`) return; // add has made this one
+      const image = open(source).resize({ width });
+      return (
+        artwork.animated ? image.webp(webp) : image.avif({ quality: 55 })
+      ).toFile(`img/min/${file}`);
+    }),
   );
 
 /** Year in the name ("8.sep._2026"), else in the title, if there is one. */
@@ -74,7 +75,7 @@ const add = async (file, name) => {
   const full = `img/min/${name}.webp`;
   const { width, pageHeight, height } = await open(source)
     .resize({ width: MAX_WIDTH, withoutEnlargement: true })
-    .webp({ quality: 50, effort: 6, loop: 0 })
+    .webp(webp)
     .toFile(full);
   const artwork = {
     name,
@@ -84,6 +85,7 @@ const add = async (file, name) => {
     width,
     height: pageHeight ?? height,
     color: await edgeColor(full),
+    animated: pageHeight ? true : undefined,
   };
   await resize(source, artwork);
 
