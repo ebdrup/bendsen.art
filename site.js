@@ -26,8 +26,10 @@ const picture = (artwork, index) => {
     .join(", ");
   // The first pictures are visible right away, the rest load when scrolled to
   const eager = index < 2;
-  const sizes = "(min-width: 1280px) 50vw, 100vw";
-  return `<div style="background:${color}"><img src="${url(`${name}.webp`)}" srcset="${srcset}" sizes="${eager ? sizes : `auto, ${sizes}`}" width="${width}" height="${height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} alt=""><span>${year}</span></div>`;
+  // Three, two or one picture per row, see the width of div in style.css
+  const sizes =
+    "(min-width: 1940px) 34vw, (min-width: 1300px) 50vw, (min-aspect-ratio: 5/3) 50vw, 100vw";
+  return `<div style="background:${color}"><img src="${url(`${name}.webp`)}" srcset="${srcset}" sizes="${eager ? sizes : `auto, ${sizes}`}" width="${width}" height="${height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} alt="Artwork by Hedvig Bendsen"><span>${year}</span></div>`;
 };
 
 export const render = async () => {
@@ -51,7 +53,10 @@ export const render = async () => {
 ${css}</style>
 </head>
 <body>
+<main>
+<h1>Hedvig Bendsen</h1>
 ${artworks.map(picture).join("\n")}
+</main>
 </body>
 </html>
 `;
